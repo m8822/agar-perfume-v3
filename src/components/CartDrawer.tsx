@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   CheckCircle2,
   Heart,
   Minus,
@@ -11,6 +12,7 @@ import {
   X
 } from 'lucide-react';
 import { PRODUCTS } from '../data/catalog';
+import { formatPrice, formatVolume, localizeProduct, UI_COPY } from '../data/i18n';
 import { useStore } from '../context/StoreContext';
 
 export const CartDrawer: React.FC = () => {
@@ -23,18 +25,35 @@ export const CartDrawer: React.FC = () => {
     updateCartQty,
     removeFromCart,
     clearCart,
-    openProductModal
+    openProductModal,
+    lang,
+    isRtl
   } = useStore();
 
+  const t = UI_COPY[lang];
   const [step, setStep] = useState<'bag' | 'checkout' | 'confirmed'>('bag');
-  const [customer, setCustomer] = useState({
+  const [customer, setCustomer] = useState<{
+    name: string;
+    email: string;
+    city: string;
+    country: string;
+    address: string;
+  }>({
     name: '',
     email: '',
-    city: 'Dubai',
-    country: 'United Arab Emirates',
+    city: lang === 'ar' ? 'دبي' : 'Dubai',
+    country: t.cart.countries[0],
     address: ''
   });
   const [orderRef, setOrderRef] = useState('');
+
+  useEffect(() => {
+    setCustomer((prev) => ({
+      ...prev,
+      city: prev.city === 'Dubai' || prev.city === 'دبي' ? (lang === 'ar' ? 'دبي' : 'Dubai') : prev.city,
+      country: UI_COPY[lang].cart.countries[0]
+    }));
+  }, [lang]);
 
   useEffect(() => {
     if (!isCartOpen) return;
@@ -64,17 +83,19 @@ export const CartDrawer: React.FC = () => {
     setStep('confirmed');
   };
 
+  const BackIcon = isRtl ? ArrowRight : ArrowLeft;
+
   return (
     <div
       className="fixed inset-0 z-50 flex justify-end bg-espresso/55 dark:bg-black/75 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
-      aria-label="Shopping Bag"
+      aria-label={t.cart.bagTitle}
       onClick={closeDrawer}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md h-[100dvh] bg-alabaster dark:bg-pine border-l hairline-border shadow-2xl flex flex-col animate-soft-reveal"
+        className="w-full max-w-md h-[100dvh] bg-alabaster dark:bg-pine border-s hairline-border shadow-2xl flex flex-col animate-soft-reveal"
       >
         {/* Header */}
         <div className="px-5 py-4 pt-safe border-b hairline-border flex items-center justify-between gap-3 shrink-0">
@@ -86,21 +107,21 @@ export const CartDrawer: React.FC = () => {
                 aria-label="Back to bag"
                 className="h-10 w-10 rounded-full border hairline-border flex items-center justify-center text-espresso dark:text-parchment"
               >
-                <ArrowLeft className="w-4 h-4" />
+                <BackIcon className="w-4 h-4" />
               </button>
             )}
             <div>
               <h2 className="font-serif text-2xl font-medium text-espresso dark:text-parchment leading-none">
                 {step === 'bag'
-                  ? 'Shopping Bag'
+                  ? t.cart.bagTitle
                   : step === 'checkout'
-                    ? 'Express Checkout'
-                    : 'Order Confirmed'}
+                    ? t.cart.checkoutTitle
+                    : t.cart.confirmedTitle}
               </h2>
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-umber dark:text-lichen mt-1">
                 {step === 'confirmed'
-                  ? `Reference: ${orderRef}`
-                  : `${cartCount} item${cartCount === 1 ? '' : 's'} · Complimentary UAE Delivery`}
+                  ? `${t.cart.reference}: ${orderRef}`
+                  : `${cartCount} ${cartCount === 1 ? t.cart.itemSingular : t.cart.itemPlural} · ${t.cart.complimentaryUae}`}
               </p>
             </div>
           </div>
@@ -123,45 +144,47 @@ export const CartDrawer: React.FC = () => {
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <h3 className="font-serif text-3xl text-espresso dark:text-parchment">
-                Thank you, {customer.name || 'Guest'}.
+                {t.cart.thankYou} {customer.name || t.cart.guest}.
               </h3>
               <p className="text-sm text-umber dark:text-lichen leading-relaxed">
-                Your simulated AGAR Perfumes reservation{' '}
-                <strong className="font-mono text-espresso dark:text-parchment">{orderRef}</strong>{' '}
-                has been recorded for delivery to {customer.city}, {customer.country}.
+                {t.cart.confirmedCopyPrefix}{' '}
+                <strong className="font-mono text-espresso dark:text-parchment" dir="ltr">
+                  {orderRef}
+                </strong>{' '}
+                {t.cart.confirmedCopySuffix} {customer.city}، {customer.country}.
               </p>
               <button
                 type="button"
                 onClick={closeDrawer}
                 className="min-h-[46px] px-7 py-2.5 rounded-full bg-sage dark:bg-amberbrass text-alabaster dark:text-cedar text-xs uppercase tracking-[0.18em] font-semibold"
               >
-                Continue Exploring
+                {t.cart.continueBtn}
               </button>
             </div>
           ) : step === 'checkout' ? (
             <form id="checkout-form" onSubmit={handleCheckoutSubmit} className="space-y-4">
               <div className="rounded-2xl bg-linen dark:bg-cedar border hairline-border p-4 text-xs text-umber dark:text-lichen flex items-center gap-2.5">
                 <Truck className="w-4 h-4 text-sage dark:text-amberbrass shrink-0" />
-                <span>Complimentary UAE delivery (3 business days) · GCC 5–7 business days.</span>
+                <span>{t.cart.deliveryBanner}</span>
               </div>
 
               <label className="block space-y-1">
                 <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-umber dark:text-lichen">
-                  Full Name*
+                  {t.cart.fullName}
                 </span>
                 <input
                   type="text"
                   required
                   value={customer.name}
                   onChange={(e) => setCustomer({ ...customer, name: e.target.value })}
-                  placeholder="Recipient name"
+                  placeholder={t.cart.recipientPlaceholder}
                   className="w-full min-h-[46px] px-4 rounded-2xl border hairline-border bg-linen dark:bg-cedar text-sm text-espresso dark:text-parchment focus:outline-none focus:border-sage dark:focus:border-amberbrass"
                 />
               </label>
 
               <label className="block space-y-1">
                 <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-umber dark:text-lichen">
-                  Email*
+                  {t.cart.email}
                 </span>
                 <input
                   type="email"
@@ -176,7 +199,7 @@ export const CartDrawer: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <label className="block space-y-1">
                   <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-umber dark:text-lichen">
-                    City*
+                    {t.cart.city}
                   </span>
                   <input
                     type="text"
@@ -188,33 +211,32 @@ export const CartDrawer: React.FC = () => {
                 </label>
                 <label className="block space-y-1">
                   <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-umber dark:text-lichen">
-                    Country*
+                    {t.cart.country}
                   </span>
                   <select
                     value={customer.country}
                     onChange={(e) => setCustomer({ ...customer, country: e.target.value })}
                     className="w-full min-h-[46px] px-3 rounded-2xl border hairline-border bg-linen dark:bg-cedar text-sm text-espresso dark:text-parchment focus:outline-none focus:border-sage dark:focus:border-amberbrass"
                   >
-                    <option>United Arab Emirates</option>
-                    <option>Saudi Arabia</option>
-                    <option>Qatar</option>
-                    <option>Kuwait</option>
-                    <option>Bahrain</option>
-                    <option>Oman</option>
+                    {t.cart.countries.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
                   </select>
                 </label>
               </div>
 
               <label className="block space-y-1">
                 <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-umber dark:text-lichen">
-                  Delivery Address*
+                  {t.cart.address}
                 </span>
                 <textarea
                   rows={2}
                   required
                   value={customer.address}
                   onChange={(e) => setCustomer({ ...customer, address: e.target.value })}
-                  placeholder="Building, street, apartment / villa"
+                  placeholder={t.cart.addressPlaceholder}
                   className="w-full p-3.5 rounded-2xl border hairline-border bg-linen dark:bg-cedar text-sm text-espresso dark:text-parchment focus:outline-none focus:border-sage dark:focus:border-amberbrass"
                 />
               </label>
@@ -225,24 +247,24 @@ export const CartDrawer: React.FC = () => {
                 <ShoppingBag className="w-6 h-6" />
               </div>
               <p className="font-serif text-2xl text-espresso dark:text-parchment">
-                Your apothecary bag is empty.
+                {t.cart.emptyTitle}
               </p>
               <p className="text-xs sm:text-sm text-umber dark:text-lichen max-w-xs mx-auto">
-                Explore the Scent Constellation or take the Perfume Sommelier consultation to find
-                your signature.
+                {t.cart.emptyDesc}
               </p>
               <button
                 type="button"
                 onClick={closeDrawer}
                 className="min-h-[44px] px-6 py-2 rounded-full bg-sage dark:bg-amberbrass text-alabaster dark:text-cedar text-xs uppercase tracking-[0.18em] font-medium"
               >
-                Explore Collection
+                {t.cart.exploreBtn}
               </button>
             </div>
           ) : (
             cart.map((item) => {
               const product = PRODUCTS.find((p) => p.id === item.productId);
               if (!product) return null;
+              const loc = localizeProduct(product, lang);
               return (
                 <div
                   key={item.productId}
@@ -258,7 +280,7 @@ export const CartDrawer: React.FC = () => {
                   >
                     <img
                       src={product.primaryImage}
-                      alt={product.displayName}
+                      alt={loc.displayName}
                       className="w-full h-full object-cover"
                     />
                   </button>
@@ -267,17 +289,17 @@ export const CartDrawer: React.FC = () => {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <p className="font-serif text-lg font-medium text-espresso dark:text-parchment leading-tight">
-                          {product.displayName}
+                          {loc.displayName}
                         </p>
                         <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-umber dark:text-lichen mt-0.5">
-                          {product.volume} · {product.productType}
+                          {formatVolume(product.volume, lang)} · {loc.productType}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => removeFromCart(product.id)}
-                        aria-label={`Remove ${product.displayName}`}
-                        className="h-9 w-9 rounded-full flex items-center justify-center text-umber dark:text-lichen hover:text-terracotta dark:hover:text-amberbrass"
+                        aria-label={`Remove ${loc.displayName}`}
+                        className="h-10 w-10 rounded-full flex items-center justify-center text-umber dark:text-lichen hover:text-terracotta dark:hover:text-amberbrass"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -289,7 +311,7 @@ export const CartDrawer: React.FC = () => {
                           type="button"
                           onClick={() => updateCartQty(product.id, item.quantity - 1)}
                           aria-label="Decrease quantity"
-                          className="h-9 w-9 flex items-center justify-center text-espresso dark:text-parchment"
+                          className="h-10 w-10 flex items-center justify-center text-espresso dark:text-parchment"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
@@ -300,14 +322,14 @@ export const CartDrawer: React.FC = () => {
                           type="button"
                           onClick={() => updateCartQty(product.id, item.quantity + 1)}
                           aria-label="Increase quantity"
-                          className="h-9 w-9 flex items-center justify-center text-espresso dark:text-parchment"
+                          className="h-10 w-10 flex items-center justify-center text-espresso dark:text-parchment"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
                       </div>
 
                       <span className="font-mono text-sm font-semibold text-espresso dark:text-parchment">
-                        AED {product.price * item.quantity}
+                        {formatPrice(product.price * item.quantity, lang)}
                       </span>
                     </div>
                   </div>
@@ -321,13 +343,17 @@ export const CartDrawer: React.FC = () => {
         {cart.length > 0 && step !== 'confirmed' && (
           <div className="p-5 pb-safe border-t hairline-border bg-alabaster dark:bg-pine space-y-3 shrink-0">
             <div className="flex items-center justify-between text-xs text-umber dark:text-lichen">
-              <span>UAE Delivery</span>
-              <span className="font-mono text-sage dark:text-sage-glow uppercase">Complimentary</span>
+              <span>{t.cart.uaeDelivery}</span>
+              <span className="font-mono text-sage dark:text-sage-glow uppercase">
+                {t.cart.complimentary}
+              </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="font-serif text-xl text-espresso dark:text-parchment">Subtotal</span>
+              <span className="font-serif text-xl text-espresso dark:text-parchment">
+                {t.cart.subtotal}
+              </span>
               <span className="font-mono text-xl font-semibold text-espresso dark:text-parchment">
-                AED {cartSubtotal}
+                {formatPrice(cartSubtotal, lang)}
               </span>
             </div>
 
@@ -337,7 +363,7 @@ export const CartDrawer: React.FC = () => {
                 onClick={() => setStep('checkout')}
                 className="w-full min-h-[48px] rounded-full bg-sage dark:bg-amberbrass text-alabaster dark:text-cedar text-xs uppercase tracking-[0.2em] font-semibold hover:bg-sage-deep dark:hover:bg-amberbrass/90 transition-colors"
               >
-                Proceed to Checkout
+                {t.cart.proceedCheckout}
               </button>
             ) : (
               <button
@@ -345,7 +371,7 @@ export const CartDrawer: React.FC = () => {
                 form="checkout-form"
                 className="w-full min-h-[48px] rounded-full bg-sage dark:bg-amberbrass text-alabaster dark:text-cedar text-xs uppercase tracking-[0.2em] font-semibold hover:bg-sage-deep dark:hover:bg-amberbrass/90 transition-colors"
               >
-                Confirm Reservation · AED {cartSubtotal}
+                {t.cart.confirmReservation} · {formatPrice(cartSubtotal, lang)}
               </button>
             )}
           </div>
@@ -362,8 +388,11 @@ export const WishlistDrawer: React.FC = () => {
     setWishlistOpen,
     toggleWishlist,
     addToCart,
-    openProductModal
+    openProductModal,
+    lang
   } = useStore();
+
+  const t = UI_COPY[lang];
 
   useEffect(() => {
     if (!isWishlistOpen) return;
@@ -387,20 +416,21 @@ export const WishlistDrawer: React.FC = () => {
       className="fixed inset-0 z-50 flex justify-end bg-espresso/55 dark:bg-black/75 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
-      aria-label="Saved Fragrances"
+      aria-label={t.wishlist.title}
       onClick={() => setWishlistOpen(false)}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md h-[100dvh] bg-alabaster dark:bg-pine border-l hairline-border shadow-2xl flex flex-col animate-soft-reveal"
+        className="w-full max-w-md h-[100dvh] bg-alabaster dark:bg-pine border-s hairline-border shadow-2xl flex flex-col animate-soft-reveal"
       >
         <div className="px-5 py-4 pt-safe border-b hairline-border flex items-center justify-between">
           <div>
             <h2 className="font-serif text-2xl font-medium text-espresso dark:text-parchment leading-none">
-              Saved Fragrances
+              {t.wishlist.title}
             </h2>
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-umber dark:text-lichen mt-1">
-              {savedProducts.length} saved specimen{savedProducts.length === 1 ? '' : 's'}
+              {savedProducts.length}{' '}
+              {savedProducts.length === 1 ? t.wishlist.specimenSingular : t.wishlist.specimenPlural}
             </p>
           </div>
           <button
@@ -420,58 +450,59 @@ export const WishlistDrawer: React.FC = () => {
                 <Heart className="w-6 h-6" />
               </div>
               <p className="font-serif text-2xl text-espresso dark:text-parchment">
-                No saved fragrances yet.
+                {t.wishlist.emptyTitle}
               </p>
-              <p className="text-xs text-umber dark:text-lichen">
-                Tap the heart on any AGAR formulation to curate your personal scent wardrobe.
-              </p>
+              <p className="text-xs text-umber dark:text-lichen">{t.wishlist.emptyDesc}</p>
             </div>
           ) : (
-            savedProducts.map((product) => (
-              <div
-                key={product.id}
-                className="rounded-2xl border hairline-border bg-linen dark:bg-cedar p-3.5 flex gap-3.5 items-center"
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    setWishlistOpen(false);
-                    openProductModal(product);
-                  }}
-                  className="w-16 h-20 rounded-xl overflow-hidden shrink-0"
+            savedProducts.map((product) => {
+              const loc = localizeProduct(product, lang);
+              return (
+                <div
+                  key={product.id}
+                  className="rounded-2xl border hairline-border bg-linen dark:bg-cedar p-3.5 flex gap-3.5 items-center"
                 >
-                  <img
-                    src={product.primaryImage}
-                    alt={product.displayName}
-                    className="w-full h-full object-cover"
-                  />
-                </button>
-                <div className="flex-1 min-w-0">
-                  <p className="font-serif text-lg font-medium text-espresso dark:text-parchment truncate">
-                    {product.displayName}
-                  </p>
-                  <p className="font-mono text-[11px] text-umber dark:text-lichen">
-                    {product.volume} · {product.currency} {product.price}
-                  </p>
-                  <div className="mt-2 flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => addToCart(product.id)}
-                      className="min-h-[36px] px-3.5 rounded-full bg-sage dark:bg-amberbrass text-alabaster dark:text-cedar text-[11px] uppercase tracking-[0.14em] font-medium"
-                    >
-                      + Bag
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleWishlist(product.id)}
-                      className="min-h-[36px] px-3 rounded-full border hairline-border text-[11px] text-umber dark:text-lichen hover:text-terracotta"
-                    >
-                      Remove
-                    </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWishlistOpen(false);
+                      openProductModal(product);
+                    }}
+                    className="w-16 h-20 rounded-xl overflow-hidden shrink-0"
+                  >
+                    <img
+                      src={product.primaryImage}
+                      alt={loc.displayName}
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-serif text-lg font-medium text-espresso dark:text-parchment truncate">
+                      {loc.displayName}
+                    </p>
+                    <p className="font-mono text-[11px] text-umber dark:text-lichen">
+                      {formatVolume(product.volume, lang)} · {formatPrice(product.price, lang)}
+                    </p>
+                    <div className="mt-2 flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => addToCart(product.id)}
+                        className="min-h-[40px] px-3.5 rounded-full bg-sage dark:bg-amberbrass text-alabaster dark:text-cedar text-[11px] uppercase tracking-[0.14em] font-medium"
+                      >
+                        {t.hero.addBagShort}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleWishlist(product.id)}
+                        className="min-h-[40px] px-3 rounded-full border hairline-border text-[11px] text-umber dark:text-lichen hover:text-terracotta"
+                      >
+                        {t.wishlist.remove}
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       </div>

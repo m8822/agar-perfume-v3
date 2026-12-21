@@ -1,6 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowUpRight, Compass, RotateCcw, Sparkles } from 'lucide-react';
 import { CONSTELLATION_NOTES, PRODUCTS, STORY } from '../data/catalog';
+import {
+  CHAPTER_AR,
+  CONSTELLATION_AR,
+  formatPrice,
+  formatVolume,
+  localizeProduct,
+  UI_COPY
+} from '../data/i18n';
 import { useStore } from '../context/StoreContext';
 import type { ConstellationNote } from '../types/catalog';
 
@@ -8,17 +16,17 @@ const CENTER_X = 280;
 const CENTER_Y = 280;
 
 const CHAPTER_ANCHORS = [
-  { key: 'blush' as const, label: 'Blush', sub: 'Floral Amber', x: 280, y: 184, color: '#C27466' },
+  { key: 'blush' as const, label: 'Blush', shortSvg: 'BLUSH', x: 280, y: 184, color: '#C27466' },
   {
     key: 'cinder-intense' as const,
     label: 'Cinder Intense',
-    sub: 'Smoked Oud',
+    shortSvg: 'C. INT',
     x: 374,
     y: 280,
     color: '#B56A4C'
   },
-  { key: 'cinder' as const, label: 'Cinder', sub: 'Hindi Oud', x: 280, y: 376, color: '#9C6B43' },
-  { key: 'serein' as const, label: 'Serein', sub: 'Aromatic Woods', x: 186, y: 280, color: '#4A5D4E' }
+  { key: 'cinder' as const, label: 'Cinder', shortSvg: 'CINDER', x: 280, y: 376, color: '#9C6B43' },
+  { key: 'serein' as const, label: 'Serein', shortSvg: 'SEREIN', x: 186, y: 280, color: '#4A5D4E' }
 ];
 
 function polarToCartesian(angleDeg: number, radius: number) {
@@ -30,13 +38,14 @@ function polarToCartesian(angleDeg: number, radius: number) {
 }
 
 export const ScentConstellation: React.FC = () => {
-  const { openProductModal, addToCart } = useStore();
+  const { openProductModal, addToCart, lang, isRtl } = useStore();
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>('oud');
   const [hoveredNoteId, setHoveredNoteId] = useState<string | null>(null);
   const [selectedChapter, setSelectedChapter] = useState<
     'blush' | 'cinder-intense' | 'cinder' | 'serein' | null
   >(null);
 
+  const t = UI_COPY[lang];
   const activeNoteId = hoveredNoteId ?? selectedNoteId;
 
   const activeNote: ConstellationNote | null = useMemo(
@@ -73,6 +82,26 @@ export const ScentConstellation: React.FC = () => {
     setSelectedChapter(null);
   };
 
+  const getNoteInfo = (note: ConstellationNote) => {
+    if (lang === 'en') {
+      return {
+        label: note.label,
+        familyLabel: note.familyLabel,
+        layer: `${note.layer} ${t.constellation.noteSuffix}`,
+        botanicalOrigin: note.botanicalOrigin
+      };
+    }
+    const ar = CONSTELLATION_AR[note.id];
+    return {
+      label: ar?.label ?? note.label,
+      familyLabel: ar?.familyLabel ?? note.familyLabel,
+      layer: ar?.layer ?? note.layer,
+      botanicalOrigin: ar?.botanicalOrigin ?? note.botanicalOrigin
+    };
+  };
+
+  const activeNoteInfo = activeNote ? getNoteInfo(activeNote) : null;
+
   return (
     <section
       id="constellation"
@@ -84,18 +113,16 @@ export const ScentConstellation: React.FC = () => {
           <div className="max-w-2xl">
             <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-sage dark:text-amberbrass flex items-center gap-2 mb-3">
               <Compass className="w-3.5 h-3.5" />
-              <span>Interactive Olfactory Cartography</span>
+              <span>{t.constellation.eyebrow}</span>
             </p>
-            <h2 className="font-serif text-4xl sm:text-5xl font-medium leading-[1.05] text-espresso dark:text-parchment">
-              The Scent Note{' '}
+            <h2 className="font-serif text-4xl sm:text-5xl font-medium leading-[1.08] text-espresso dark:text-parchment">
+              {t.constellation.titleLead}{' '}
               <span className="italic font-normal text-terracotta dark:text-amberbrass">
-                Constellation
+                {t.constellation.titleItalic}
               </span>
             </h2>
             <p className="mt-3 text-sm sm:text-base text-umber dark:text-lichen leading-relaxed">
-              Hover or tap any botanical ingredient around the compass to illuminate the glowing
-              olfactory threads connecting it to AGAR’s four chapters, and preview matching
-              formulations live.
+              {t.constellation.desc}
             </p>
           </div>
 
@@ -106,7 +133,7 @@ export const ScentConstellation: React.FC = () => {
               className="self-start md:self-auto min-h-[44px] px-4 py-2 rounded-full border hairline-border bg-linen dark:bg-cedar text-xs font-mono uppercase tracking-[0.18em] text-espresso dark:text-parchment inline-flex items-center gap-2 hover:border-sage dark:hover:border-amberbrass transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset Compass</span>
+              <span>{t.constellation.reset}</span>
             </button>
           )}
         </div>
@@ -114,12 +141,12 @@ export const ScentConstellation: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Interactive SVG Constellation Wheel */}
           <div className="lg:col-span-7 rounded-[32px] border hairline-border bg-linen dark:bg-cedar p-4 sm:p-6 shadow-botanical dark:shadow-botanical-dark">
-            <div className="relative w-full max-w-[560px] mx-auto aspect-square">
+            <div className="relative w-full max-w-[560px] mx-auto aspect-square" dir="ltr">
               <svg
-                viewBox="0 0 560 560"
+                viewBox="-24 -12 608 584"
                 className="w-full h-full select-none"
                 role="img"
-                aria-label="Interactive AGAR Fragrance Wheel and Scent Note Constellation"
+                aria-label={t.constellation.titleLead}
               >
                 <defs>
                   <radialGradient id="constellationGlow" cx="50%" cy="50%" r="50%">
@@ -186,7 +213,7 @@ export const ScentConstellation: React.FC = () => {
                   className="text-espresso dark:text-parchment"
                 />
 
-                {/* Connecting threads from notes to chapters */}
+                {/* Connecting threads */}
                 {CONSTELLATION_NOTES.map((note) => {
                   const pos = polarToCartesian(note.angleDeg, note.ring === 'outer' ? 232 : 176);
                   const isNoteHighlighted =
@@ -229,19 +256,19 @@ export const ScentConstellation: React.FC = () => {
                   />
                   <text
                     x={CENTER_X}
-                    y={CENTER_Y - 3}
+                    y={CENTER_Y - 2}
                     textAnchor="middle"
-                    className="fill-espresso dark:fill-parchment font-serif text-[13px] tracking-[0.2em] font-semibold"
+                    className="fill-espresso dark:fill-parchment font-serif text-[13px] font-semibold"
                   >
-                    AGAR
+                    {t.brandName}
                   </text>
                   <text
                     x={CENTER_X}
-                    y={CENTER_Y + 12}
+                    y={CENTER_Y + 13}
                     textAnchor="middle"
-                    className="fill-umber dark:fill-lichen font-mono text-[8px] uppercase tracking-[0.18em]"
+                    className="fill-umber dark:fill-lichen font-mono text-[8.5px] uppercase"
                   >
-                    LAB
+                    {t.constellation.labSeal}
                   </text>
                 </g>
 
@@ -249,6 +276,10 @@ export const ScentConstellation: React.FC = () => {
                 {CHAPTER_ANCHORS.map((anchor) => {
                   const isActive = (activeChapterKeys as readonly string[]).includes(anchor.key);
                   const isFocused = selectedChapter === anchor.key;
+                  const svgText =
+                    lang === 'ar' ? CHAPTER_AR[anchor.key].shortSvg : anchor.shortSvg;
+                  const ariaTitle =
+                    lang === 'ar' ? CHAPTER_AR[anchor.key].name : anchor.label;
                   return (
                     <g
                       key={anchor.key}
@@ -256,7 +287,7 @@ export const ScentConstellation: React.FC = () => {
                       className="cursor-pointer group"
                       role="button"
                       tabIndex={0}
-                      aria-label={`Filter by ${anchor.label} chapter`}
+                      aria-label={ariaTitle}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
@@ -295,15 +326,15 @@ export const ScentConstellation: React.FC = () => {
                       />
                       <text
                         x={anchor.x}
-                        y={anchor.y + 3}
+                        y={anchor.y + 4}
                         textAnchor="middle"
-                        className={`font-serif text-[10px] font-semibold tracking-wider pointer-events-none ${
+                        className={`font-serif text-[10.5px] font-semibold pointer-events-none ${
                           isActive
                             ? 'fill-alabaster'
                             : 'fill-espresso dark:fill-parchment'
                         }`}
                       >
-                        {anchor.key === 'cinder-intense' ? 'C. INT' : anchor.label.toUpperCase()}
+                        {svgText}
                       </text>
                     </g>
                   );
@@ -317,8 +348,8 @@ export const ScentConstellation: React.FC = () => {
                   const isLinkedToChapter =
                     selectedChapter !== null && note.matchingChapters.includes(selectedChapter);
                   const highlighted = isSelected || isLinkedToChapter;
+                  const info = getNoteInfo(note);
 
-                  // Place label slightly outward from node
                   const labelPos = polarToCartesian(
                     note.angleDeg,
                     note.ring === 'outer' ? 256 : 196
@@ -338,7 +369,7 @@ export const ScentConstellation: React.FC = () => {
                       onClick={() => handleSelectNote(note.id)}
                       role="button"
                       tabIndex={0}
-                      aria-label={`Inspect note ${note.label}`}
+                      aria-label={info.label}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
@@ -347,7 +378,6 @@ export const ScentConstellation: React.FC = () => {
                       }}
                       className="cursor-pointer"
                     >
-                      {/* Invisible 36px hit target for easy tapping */}
                       <circle cx={pos.x} cy={pos.y} r="18" fill="transparent" />
                       {highlighted && (
                         <circle
@@ -378,7 +408,7 @@ export const ScentConstellation: React.FC = () => {
                             : 'fill-umber dark:fill-lichen font-normal'
                         }`}
                       >
-                        {note.label}
+                        {info.label}
                       </text>
                     </g>
                   );
@@ -389,23 +419,24 @@ export const ScentConstellation: React.FC = () => {
             {/* Mobile/Quick Note Tap Pills */}
             <div className="mt-4 pt-4 border-t hairline-border">
               <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-umber dark:text-lichen mb-2.5">
-                Quick-Select Botanical Notes
+                {t.constellation.quickSelect}
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {CONSTELLATION_NOTES.map((note) => {
                   const active = activeNote?.id === note.id;
+                  const info = getNoteInfo(note);
                   return (
                     <button
                       key={note.id}
                       type="button"
                       onClick={() => handleSelectNote(note.id)}
-                      className={`min-h-[38px] px-3 py-1.5 rounded-full text-xs transition-colors border ${
+                      className={`min-h-[44px] px-3.5 py-1.5 rounded-full text-xs transition-colors border ${
                         active
                           ? 'bg-terracotta dark:bg-amberbrass text-alabaster dark:text-cedar border-transparent font-medium'
                           : 'bg-alabaster dark:bg-pine text-umber dark:text-lichen hairline-border hover:text-espresso dark:hover:text-parchment'
                       }`}
                     >
-                      {note.label}
+                      {info.label}
                     </button>
                   );
                 })}
@@ -417,31 +448,35 @@ export const ScentConstellation: React.FC = () => {
           <div className="lg:col-span-5 space-y-5">
             {/* Active Note or Chapter Dossier */}
             <div className="rounded-[28px] border hairline-border bg-linen dark:bg-cedar p-6 shadow-sm">
-              {activeNote ? (
+              {activeNote && activeNoteInfo ? (
                 <div className="space-y-3 animate-soft-reveal" key={activeNote.id}>
                   <div className="flex items-center justify-between gap-2">
                     <span className="px-3 py-1 rounded-full bg-sage/12 dark:bg-amberbrass/15 text-sage dark:text-amberbrass font-mono text-[10px] uppercase tracking-[0.2em]">
-                      {activeNote.familyLabel} · {activeNote.layer} Note
+                      {activeNoteInfo.familyLabel} · {activeNoteInfo.layer}
                     </span>
                     <span className="font-mono text-[11px] text-umber dark:text-lichen">
-                      {matchedProducts.length} match{matchedProducts.length === 1 ? '' : 'es'}
+                      {matchedProducts.length}{' '}
+                      {matchedProducts.length === 1
+                        ? t.constellation.matchSingular
+                        : t.constellation.matchPlural}
                     </span>
                   </div>
                   <h3 className="font-serif text-3xl font-medium text-espresso dark:text-parchment">
-                    {activeNote.label}
+                    {activeNoteInfo.label}
                   </h3>
                   <p className="text-sm text-umber dark:text-lichen leading-relaxed">
-                    {activeNote.botanicalOrigin}
+                    {activeNoteInfo.botanicalOrigin}
                   </p>
                   <div className="pt-2 flex flex-wrap gap-1.5">
                     {activeNote.matchingChapters.map((chKey) => {
                       const ch = STORY.chapters.find((c) => c.key === chKey);
+                      const chName = lang === 'ar' ? CHAPTER_AR[chKey].name : ch?.name;
                       return (
                         <span
                           key={chKey}
                           className="px-2.5 py-1 rounded-full border hairline-border text-[11px] font-mono text-espresso dark:text-parchment bg-alabaster dark:bg-pine"
                         >
-                          Ch. {ch?.number} · {ch?.name}
+                          {t.hero.chShort} {ch?.number} · {chName}
                         </span>
                       );
                     })}
@@ -450,27 +485,32 @@ export const ScentConstellation: React.FC = () => {
               ) : selectedChapter ? (
                 <div className="space-y-2 animate-soft-reveal" key={selectedChapter}>
                   <span className="px-3 py-1 rounded-full bg-sage/12 dark:bg-amberbrass/15 text-sage dark:text-amberbrass font-mono text-[10px] uppercase tracking-[0.2em]">
-                    Selected Chapter
+                    {t.constellation.selectedChapter}
                   </span>
                   <h3 className="font-serif text-3xl font-medium text-espresso dark:text-parchment">
-                    {STORY.chapters.find((c) => c.key === selectedChapter)?.name}
+                    {lang === 'ar'
+                      ? CHAPTER_AR[selectedChapter].name
+                      : STORY.chapters.find((c) => c.key === selectedChapter)?.name}
                   </h3>
                   <p className="text-sm italic font-serif text-umber dark:text-lichen">
-                    “{STORY.chapters.find((c) => c.key === selectedChapter)?.motto}”
+                    “
+                    {lang === 'ar'
+                      ? CHAPTER_AR[selectedChapter].motto
+                      : STORY.chapters.find((c) => c.key === selectedChapter)?.motto}
+                    ”
                   </p>
                 </div>
               ) : (
                 <div className="space-y-2">
                   <span className="inline-flex items-center gap-1.5 text-sage dark:text-amberbrass font-mono text-[10px] uppercase tracking-[0.2em]">
                     <Sparkles className="w-3.5 h-3.5" />
-                    All Four Chapters Active
+                    {t.constellation.allActive}
                   </span>
                   <h3 className="font-serif text-3xl font-medium text-espresso dark:text-parchment">
-                    Explore by Ingredient
+                    {t.constellation.exploreTitle}
                   </h3>
                   <p className="text-sm text-umber dark:text-lichen">
-                    Select any note on the compass to trace its presence across AGAR’s Extrait de
-                    Parfum and All Over Spray formulations.
+                    {t.constellation.exploreDesc}
                   </p>
                 </div>
               )}
@@ -480,77 +520,80 @@ export const ScentConstellation: React.FC = () => {
             <div className="space-y-3">
               <div className="flex items-center justify-between px-1">
                 <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-umber dark:text-lichen">
-                  Illuminated Formulations ({matchedProducts.length})
+                  {t.constellation.illuminated} ({matchedProducts.length})
                 </span>
                 <a
                   href="#collection"
                   className="text-xs font-medium text-sage dark:text-amberbrass hover:underline"
                 >
-                  View all 7 →
+                  {t.constellation.viewAll} {isRtl ? '←' : '→'}
                 </a>
               </div>
 
-              <div className="space-y-3 max-h-[430px] overflow-y-auto pr-1">
-                {matchedProducts.map((product) => (
-                  <div
-                    key={product.id}
-                    className="group rounded-[22px] border hairline-border bg-linen dark:bg-cedar p-3.5 flex items-center gap-3.5 hover:border-sage/50 dark:hover:border-amberbrass/50 transition-colors"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => openProductModal(product)}
-                      className="w-20 h-20 rounded-2xl overflow-hidden shrink-0 bg-limestone dark:bg-moss focus:outline-none"
+              <div className="space-y-3 max-h-[430px] overflow-y-auto pe-1">
+                {matchedProducts.map((product) => {
+                  const loc = localizeProduct(product, lang);
+                  return (
+                    <div
+                      key={product.id}
+                      className="group rounded-[22px] border hairline-border bg-linen dark:bg-cedar p-3.5 flex items-center gap-3.5 hover:border-sage/50 dark:hover:border-amberbrass/50 transition-colors"
                     >
-                      <img
-                        src={product.primaryImage}
-                        alt={product.displayName}
-                        loading="lazy"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    </button>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-terracotta dark:text-amberbrass">
-                          {product.volume} · {product.audience}
-                        </span>
-                      </div>
                       <button
                         type="button"
                         onClick={() => openProductModal(product)}
-                        className="text-left font-serif text-xl font-medium text-espresso dark:text-parchment hover:text-sage dark:hover:text-amberbrass transition-colors truncate block w-full"
+                        className="w-20 h-20 rounded-2xl overflow-hidden shrink-0 bg-limestone dark:bg-moss focus:outline-none"
                       >
-                        {product.displayName}
+                        <img
+                          src={product.primaryImage}
+                          alt={loc.displayName}
+                          loading="lazy"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
                       </button>
-                      <p className="text-xs text-umber dark:text-lichen truncate">
-                        {product.notes.top.slice(0, 2).join(', ')} · {product.notes.base[0]}
-                      </p>
-                      <div className="mt-2 flex items-center justify-between gap-2">
-                        <span className="font-mono text-xs font-semibold text-espresso dark:text-parchment">
-                          {product.currency} {product.price}
-                        </span>
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => openProductModal(product)}
-                            aria-label={`Inspect ${product.displayName}`}
-                            className="min-h-[36px] px-3 rounded-full border hairline-border text-[11px] font-medium text-espresso dark:text-parchment hover:bg-espresso/5 dark:hover:bg-parchment/5 inline-flex items-center gap-1"
-                          >
-                            <span>Sheet</span>
-                            <ArrowUpRight className="w-3 h-3" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => addToCart(product.id)}
-                            className="min-h-[36px] px-3 rounded-full bg-sage dark:bg-amberbrass text-alabaster dark:text-cedar text-[11px] font-medium hover:opacity-90"
-                          >
-                            + Bag
-                          </button>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-terracotta dark:text-amberbrass">
+                            {formatVolume(product.volume, lang)} · {loc.audience}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => openProductModal(product)}
+                          className="text-start font-serif text-xl font-medium text-espresso dark:text-parchment hover:text-sage dark:hover:text-amberbrass transition-colors truncate block w-full"
+                        >
+                          {loc.displayName}
+                        </button>
+                        <p className="text-xs text-umber dark:text-lichen truncate">
+                          {loc.notes.top.slice(0, 2).join('، ')} · {loc.notes.base[0]}
+                        </p>
+                        <div className="mt-2 flex items-center justify-between gap-2">
+                          <span className="font-mono text-xs font-semibold text-espresso dark:text-parchment">
+                            {formatPrice(product.price, lang)}
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => openProductModal(product)}
+                              aria-label={loc.displayName}
+                              className="min-h-[40px] px-3 rounded-full border hairline-border text-[11px] font-medium text-espresso dark:text-parchment hover:bg-espresso/5 dark:hover:bg-parchment/5 inline-flex items-center gap-1"
+                            >
+                              <span>{t.constellation.sheetBtn}</span>
+                              <ArrowUpRight className="w-3 h-3" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => addToCart(product.id)}
+                              className="min-h-[40px] px-3 rounded-full bg-sage dark:bg-amberbrass text-alabaster dark:text-cedar text-[11px] font-medium hover:opacity-90"
+                            >
+                              {t.hero.addBagShort}
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>

@@ -1,6 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, RotateCcw, ShoppingBag, Sparkles } from 'lucide-react';
 import { PRODUCTS, SOMMELIER_STEPS } from '../data/catalog';
+import {
+  formatPrice,
+  formatVolume,
+  localizeProduct,
+  SOMMELIER_AR,
+  UI_COPY
+} from '../data/i18n';
 import { useStore } from '../context/StoreContext';
 import type { Product } from '../types/catalog';
 
@@ -13,7 +20,7 @@ interface ScoredMatch {
 
 function computeAffinity(answers: Answers): ScoredMatch[] {
   const scored = PRODUCTS.map((product) => {
-    let score = 46; // Base house resonance
+    let score = 46;
     if (answers.atmosphere && product.sommelierProfile.atmospheres.includes(answers.atmosphere)) {
       score += 14;
     }
@@ -33,19 +40,26 @@ function computeAffinity(answers: Answers): ScoredMatch[] {
 }
 
 export const PerfumeSommelier: React.FC = () => {
-  const { addToCart, openProductModal } = useStore();
+  const { addToCart, openProductModal, lang, isRtl } = useStore();
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
   const [showResults, setShowResults] = useState(false);
 
+  const t = UI_COPY[lang];
   const currentStep = SOMMELIER_STEPS[stepIndex];
+  const arStep = SOMMELIER_AR.steps[currentStep.id];
+
   const progressPercent = showResults
     ? 100
     : Math.round(((stepIndex + (answers[currentStep.id] ? 1 : 0)) / SOMMELIER_STEPS.length) * 100);
 
   const matches = useMemo(() => computeAffinity(answers), [answers]);
   const topMatch = matches[0];
+  const topLoc = localizeProduct(topMatch.product, lang);
   const runnerUps = matches.slice(1, 4);
+
+  const ForwardArrow = isRtl ? ArrowLeft : ArrowRight;
+  const BackArrow = isRtl ? ArrowRight : ArrowLeft;
 
   const handleSelectOption = (optionId: string) => {
     const nextAnswers = { ...answers, [currentStep.id]: optionId };
@@ -73,15 +87,16 @@ export const PerfumeSommelier: React.FC = () => {
         <div className="text-center max-w-2xl mx-auto mb-10">
           <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-terracotta dark:text-amberbrass inline-flex items-center gap-2 mb-3">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Guided Perfume Sommelier</span>
+            <span>{t.sommelier.eyebrow}</span>
           </p>
-          <h2 className="font-serif text-4xl sm:text-5xl font-medium leading-[1.05] text-espresso dark:text-parchment">
-            Find Your{' '}
-            <span className="italic font-normal text-sage dark:text-amberbrass">Signature</span>
+          <h2 className="font-serif text-4xl sm:text-5xl font-medium leading-[1.08] text-espresso dark:text-parchment">
+            {t.sommelier.titleLead}{' '}
+            <span className="italic font-normal text-sage dark:text-amberbrass">
+              {t.sommelier.titleItalic}
+            </span>
           </h2>
           <p className="mt-3 text-sm sm:text-base text-umber dark:text-lichen leading-relaxed">
-            Four sensory questions to calibrate your olfactory affinity across AGAR’s Extrait de
-            Parfum and All Over Spray formulations.
+            {t.sommelier.desc}
           </p>
         </div>
 
@@ -90,10 +105,12 @@ export const PerfumeSommelier: React.FC = () => {
           {/* Progress Header */}
           <div className="flex items-center justify-between gap-4 mb-3">
             <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-sage dark:text-amberbrass">
-              {showResults ? 'Consultation Complete' : `Step ${currentStep.stepNumber}`}
+              {showResults
+                ? t.sommelier.complete
+                : `${t.sommelier.stepPrefix} ${currentStep.stepNumber}`}
             </span>
             <span className="font-mono text-[11px] text-umber dark:text-lichen">
-              {progressPercent}% Calibrated
+              {progressPercent}% {t.sommelier.calibrated}
             </span>
           </div>
 
@@ -108,22 +125,28 @@ export const PerfumeSommelier: React.FC = () => {
             <div key={currentStep.id} className="space-y-6 animate-soft-reveal">
               <div>
                 <h3 className="font-serif text-3xl sm:text-4xl font-medium text-espresso dark:text-parchment">
-                  {currentStep.title}
+                  {lang === 'ar' ? arStep.title : currentStep.title}
                 </h3>
                 <p className="mt-1.5 text-sm sm:text-base text-umber dark:text-lichen">
-                  {currentStep.prompt}
+                  {lang === 'ar' ? arStep.prompt : currentStep.prompt}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {currentStep.options.map((opt) => {
                   const selected = answers[currentStep.id] === opt.id;
+                  const arOpt = (
+                    arStep.options as Record<
+                      string,
+                      { label: string; subtitle: string; tag: string }
+                    >
+                  )[opt.id];
                   return (
                     <button
                       key={opt.id}
                       type="button"
                       onClick={() => handleSelectOption(opt.id)}
-                      className={`group min-h-[112px] p-5 rounded-[22px] border text-left transition-all flex flex-col justify-between ${
+                      className={`group min-h-[112px] p-5 rounded-[22px] border text-start transition-all flex flex-col justify-between ${
                         selected
                           ? 'bg-sage text-alabaster border-sage dark:bg-amberbrass dark:text-cedar dark:border-amberbrass shadow-md'
                           : 'bg-alabaster dark:bg-pine text-espresso dark:text-parchment hairline-border hover:border-sage dark:hover:border-amberbrass'
@@ -137,10 +160,10 @@ export const PerfumeSommelier: React.FC = () => {
                               : 'text-terracotta dark:text-amberbrass'
                           }`}
                         >
-                          {opt.tag}
+                          {lang === 'ar' ? arOpt.tag : opt.tag}
                         </span>
-                        <ArrowRight
-                          className={`w-4 h-4 transition-transform group-hover:translate-x-0.5 ${
+                        <ForwardArrow
+                          className={`w-4 h-4 transition-transform ${
                             selected ? 'opacity-100' : 'opacity-40 group-hover:opacity-100'
                           }`}
                         />
@@ -148,16 +171,14 @@ export const PerfumeSommelier: React.FC = () => {
 
                       <div className="mt-3">
                         <p className="font-serif text-xl sm:text-2xl font-medium leading-snug">
-                          {opt.label}
+                          {lang === 'ar' ? arOpt.label : opt.label}
                         </p>
                         <p
                           className={`mt-1 text-xs sm:text-sm leading-relaxed ${
-                            selected
-                              ? 'opacity-90'
-                              : 'text-umber dark:text-lichen'
+                            selected ? 'opacity-90' : 'text-umber dark:text-lichen'
                           }`}
                         >
-                          {opt.subtitle}
+                          {lang === 'ar' ? arOpt.subtitle : opt.subtitle}
                         </p>
                       </div>
                     </button>
@@ -172,8 +193,8 @@ export const PerfumeSommelier: React.FC = () => {
                   onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
                   className="min-h-[44px] px-4 py-2 rounded-full border hairline-border text-xs font-mono uppercase tracking-[0.16em] text-espresso dark:text-parchment inline-flex items-center gap-2 disabled:opacity-35 disabled:cursor-not-allowed hover:border-sage dark:hover:border-amberbrass"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>Previous</span>
+                  <BackArrow className="w-3.5 h-3.5" />
+                  <span>{t.sommelier.previous}</span>
                 </button>
 
                 {Object.keys(answers).length > 0 && (
@@ -182,7 +203,7 @@ export const PerfumeSommelier: React.FC = () => {
                     onClick={resetQuiz}
                     className="min-h-[44px] px-4 py-2 rounded-full text-xs font-mono uppercase tracking-[0.16em] text-umber dark:text-lichen hover:text-espresso dark:hover:text-parchment"
                   >
-                    Start Over
+                    {t.sommelier.startOver}
                   </button>
                 )}
               </div>
@@ -195,11 +216,11 @@ export const PerfumeSommelier: React.FC = () => {
                   <div className="relative aspect-[4/4.3] rounded-[20px] overflow-hidden bg-limestone dark:bg-moss">
                     <img
                       src={topMatch.product.primaryImage}
-                      alt={topMatch.product.displayName}
+                      alt={topLoc.displayName}
                       className="w-full h-full object-cover"
                     />
-                    <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-sage dark:bg-amberbrass text-alabaster dark:text-cedar font-mono text-xs font-semibold shadow-sm">
-                      {topMatch.affinity}% Affinity Match
+                    <span className="absolute top-3 start-3 px-3 py-1 rounded-full bg-sage dark:bg-amberbrass text-alabaster dark:text-cedar font-mono text-xs font-semibold shadow-sm">
+                      {topMatch.affinity}% {t.sommelier.affinityMatch}
                     </span>
                   </div>
                 </div>
@@ -207,25 +228,25 @@ export const PerfumeSommelier: React.FC = () => {
                 <div className="md:col-span-7 space-y-4">
                   <div>
                     <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-terracotta dark:text-amberbrass">
-                      Your Signature Prescription · Ch. {topMatch.product.chapter}
+                      {t.sommelier.prescription} · {t.hero.chShort} {topMatch.product.chapter}
                     </p>
                     <h3 className="font-serif text-3xl sm:text-4xl font-medium text-espresso dark:text-parchment mt-1">
-                      {topMatch.product.displayName}
+                      {topLoc.displayName}
                     </h3>
                     <p className="font-serif italic text-base text-umber dark:text-lichen">
-                      “{topMatch.product.tagline}”
+                      “{topLoc.tagline}”
                     </p>
                   </div>
 
                   <p className="text-sm leading-relaxed text-umber dark:text-lichen">
-                    {topMatch.product.description}
+                    {topLoc.description}
                   </p>
 
                   <div className="flex flex-wrap gap-1.5">
                     {[
-                      ...topMatch.product.notes.top.slice(0, 2),
-                      ...topMatch.product.notes.heart.slice(0, 2),
-                      topMatch.product.notes.base[0]
+                      ...topLoc.notes.top.slice(0, 2),
+                      ...topLoc.notes.heart.slice(0, 2),
+                      topLoc.notes.base[0]
                     ].map((note) => (
                       <span
                         key={note}
@@ -244,8 +265,8 @@ export const PerfumeSommelier: React.FC = () => {
                     >
                       <ShoppingBag className="w-4 h-4" />
                       <span>
-                        Add {topMatch.product.volume} · {topMatch.product.currency}{' '}
-                        {topMatch.product.price}
+                        {t.sommelier.addBtn} {formatVolume(topMatch.product.volume, lang)} ·{' '}
+                        {formatPrice(topMatch.product.price, lang)}
                       </span>
                     </button>
                     <button
@@ -253,7 +274,7 @@ export const PerfumeSommelier: React.FC = () => {
                       onClick={() => openProductModal(topMatch.product)}
                       className="min-h-[48px] px-5 py-3 rounded-full border hairline-border bg-linen dark:bg-cedar text-xs uppercase tracking-[0.18em] font-medium text-espresso dark:text-parchment hover:border-sage dark:hover:border-amberbrass"
                     >
-                      Inspect Curve & Notes
+                      {t.sommelier.inspectCurve}
                     </button>
                   </div>
                 </div>
@@ -262,47 +283,51 @@ export const PerfumeSommelier: React.FC = () => {
               {/* Affinity Spectrum Across Catalog */}
               <div className="space-y-3">
                 <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-umber dark:text-lichen">
-                  Complementary Affinity Matches
+                  {t.sommelier.complementary}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {runnerUps.map(({ product, affinity }) => (
-                    <div
-                      key={product.id}
-                      className="rounded-2xl border hairline-border bg-alabaster dark:bg-pine p-4 space-y-2.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <button
-                          type="button"
-                          onClick={() => openProductModal(product)}
-                          className="font-serif text-lg font-medium text-espresso dark:text-parchment hover:text-sage dark:hover:text-amberbrass text-left truncate"
-                        >
-                          {product.displayName}
-                        </button>
-                        <span className="font-mono text-xs font-semibold text-sage dark:text-amberbrass shrink-0">
-                          {affinity}%
-                        </span>
+                  {runnerUps.map(({ product, affinity }) => {
+                    const locP = localizeProduct(product, lang);
+                    return (
+                      <div
+                        key={product.id}
+                        className="rounded-2xl border hairline-border bg-alabaster dark:bg-pine p-4 space-y-2.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openProductModal(product)}
+                            className="font-serif text-lg font-medium text-espresso dark:text-parchment hover:text-sage dark:hover:text-amberbrass text-start truncate"
+                          >
+                            {locP.displayName}
+                          </button>
+                          <span className="font-mono text-xs font-semibold text-sage dark:text-amberbrass shrink-0">
+                            {affinity}%
+                          </span>
+                        </div>
+                        <div className="h-1.5 rounded-full bg-espresso/10 dark:bg-parchment/10 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-terracotta dark:bg-amberbrass transition-all duration-700"
+                            style={{ width: `${affinity}%` }}
+                          />
+                        </div>
+                        <div className="flex items-center justify-between text-xs text-umber dark:text-lichen pt-1">
+                          <span>
+                            {formatVolume(product.volume, lang)} ·{' '}
+                            {formatPrice(product.price, lang)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => addToCart(product.id)}
+                            className="min-h-[36px] px-2 font-mono text-[11px] uppercase tracking-wider text-sage dark:text-amberbrass hover:underline inline-flex items-center gap-1"
+                          >
+                            <Check className="w-3 h-3" />
+                            {t.sommelier.addBtn}
+                          </button>
+                        </div>
                       </div>
-                      <div className="h-1.5 rounded-full bg-espresso/10 dark:bg-parchment/10 overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-terracotta dark:bg-amberbrass transition-all duration-700"
-                          style={{ width: `${affinity}%` }}
-                        />
-                      </div>
-                      <div className="flex items-center justify-between text-xs text-umber dark:text-lichen pt-1">
-                        <span>
-                          {product.volume} · {product.currency} {product.price}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => addToCart(product.id)}
-                          className="font-mono text-[11px] uppercase tracking-wider text-sage dark:text-amberbrass hover:underline inline-flex items-center gap-1"
-                        >
-                          <Check className="w-3 h-3" />
-                          Add
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
 
@@ -313,7 +338,7 @@ export const PerfumeSommelier: React.FC = () => {
                   className="min-h-[44px] px-5 py-2 rounded-full border hairline-border bg-alabaster dark:bg-pine text-xs font-mono uppercase tracking-[0.18em] text-espresso dark:text-parchment inline-flex items-center gap-2 hover:border-sage dark:hover:border-amberbrass"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Retake Sensory Consultation</span>
+                  <span>{t.sommelier.retake}</span>
                 </button>
               </div>
             </div>

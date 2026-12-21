@@ -1,16 +1,20 @@
 import React, { useState } from 'react';
-import { ArrowRight, Compass, Sparkles, Wind } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Compass, Sparkles, Wind } from 'lucide-react';
 import { BRAND, PRODUCTS } from '../data/catalog';
+import { formatPrice, formatVolume, localizeProduct, UI_COPY } from '../data/i18n';
 import { useStore } from '../context/StoreContext';
 
 const HERO_EXTRAITS = PRODUCTS.filter((p) => p.productType === 'Extrait de Parfum');
 
 export const HeroSection: React.FC = () => {
-  const { openProductModal, addToCart } = useStore();
+  const { openProductModal, addToCart, lang, isRtl } = useStore();
   const [selectedSlug, setSelectedSlug] = useState<string>(HERO_EXTRAITS[0].slug);
 
+  const t = UI_COPY[lang];
   const featured =
     HERO_EXTRAITS.find((p) => p.slug === selectedSlug) ?? HERO_EXTRAITS[0];
+  const locFeatured = localizeProduct(featured, lang);
+  const DirArrow = isRtl ? ArrowLeft : ArrowRight;
 
   return (
     <section
@@ -20,7 +24,7 @@ export const HeroSection: React.FC = () => {
       {/* Ambient botanical glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-0 w-[34rem] h-[34rem] rounded-full blur-3xl opacity-40 dark:opacity-30 transition-colors duration-700"
+        className="pointer-events-none absolute -top-24 end-0 w-[34rem] h-[34rem] rounded-full blur-3xl opacity-40 dark:opacity-30 transition-colors duration-700"
         style={{ background: featured.auraLight }}
       />
 
@@ -30,27 +34,35 @@ export const HeroSection: React.FC = () => {
           <div className="lg:col-span-6 space-y-6 sm:space-y-7">
             <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border hairline-border bg-alabaster/80 dark:bg-pine/80 text-[11px] font-mono uppercase tracking-[0.22em] text-sage dark:text-amberbrass">
               <span className="w-2 h-2 rounded-full bg-terracotta dark:bg-amberbrass animate-pulse" />
-              <span>{BRAND.concentrationDescriptor}</span>
+              <span>{t.concentrationDescriptor}</span>
             </div>
 
             <div className="space-y-4">
-              <h1 className="font-serif text-5xl sm:text-6xl lg:text-[4.25rem] leading-[0.98] tracking-[-0.02em] font-medium text-espresso dark:text-parchment">
-                Where every fragrance{' '}
+              <h1 className="font-serif text-5xl sm:text-6xl lg:text-[4.25rem] leading-[1.04] tracking-[-0.02em] font-medium text-espresso dark:text-parchment">
+                {t.hero.titleLead}{' '}
                 <span className="italic font-normal text-sage dark:text-amberbrass">
-                  tells a story.
+                  {t.hero.titleItalic}
                 </span>
               </h1>
-              <p
-                dir="rtl"
-                lang="ar"
-                className="font-serif text-xl sm:text-2xl text-terracotta dark:text-amberbrass/90 tracking-normal"
-              >
-                {BRAND.taglineAr}
-              </p>
+              {lang === 'en' ? (
+                <p
+                  dir="rtl"
+                  lang="ar"
+                  className="font-serif text-xl sm:text-2xl text-terracotta dark:text-amberbrass/90 tracking-normal"
+                >
+                  {BRAND.taglineAr}
+                </p>
+              ) : (
+                <p
+                  dir="ltr"
+                  lang="en"
+                  className="font-serif italic text-lg sm:text-xl text-terracotta dark:text-amberbrass/90"
+                >
+                  {BRAND.tagline}
+                </p>
+              )}
               <p className="text-base sm:text-lg leading-relaxed text-umber dark:text-lichen max-w-xl">
-                An avant-garde botanical sensory lab rooted in Dubai. Explore four distinct
-                olfactory chapters—from luminous white florals to smoldering Hindi oud—crafted as
-                long-wearing Extraits de Parfum and airy All Over Sprays.
+                {t.hero.desc}
               </p>
             </div>
 
@@ -61,7 +73,7 @@ export const HeroSection: React.FC = () => {
                 className="min-h-[48px] px-6 py-3 rounded-full bg-sage dark:bg-amberbrass text-alabaster dark:text-cedar text-xs uppercase tracking-[0.2em] font-medium inline-flex items-center gap-2.5 hover:bg-sage-deep dark:hover:bg-amberbrass/90 transition-all shadow-botanical"
               >
                 <Compass className="w-4 h-4" />
-                <span>Explore Scent Constellation</span>
+                <span>{t.hero.ctaConstellation}</span>
               </a>
 
               <a
@@ -69,7 +81,7 @@ export const HeroSection: React.FC = () => {
                 className="min-h-[48px] px-6 py-3 rounded-full border hairline-border bg-alabaster/80 dark:bg-pine/80 text-espresso dark:text-parchment text-xs uppercase tracking-[0.2em] font-medium inline-flex items-center gap-2 hover:border-sage dark:hover:border-amberbrass transition-colors"
               >
                 <Sparkles className="w-4 h-4 text-terracotta dark:text-amberbrass" />
-                <span>Find Your Signature</span>
+                <span>{t.hero.ctaSommelier}</span>
               </a>
             </div>
 
@@ -80,7 +92,7 @@ export const HeroSection: React.FC = () => {
                   04
                 </p>
                 <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-umber dark:text-lichen mt-0.5">
-                  Olfactory Chapters
+                  {t.hero.metricChapters}
                 </p>
               </div>
               <div>
@@ -88,15 +100,15 @@ export const HeroSection: React.FC = () => {
                   07
                 </p>
                 <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-umber dark:text-lichen mt-0.5">
-                  Formulations
+                  {t.hero.metricFormulations}
                 </p>
               </div>
               <div>
                 <p className="font-serif text-2xl sm:text-3xl font-medium text-espresso dark:text-parchment">
-                  UAE
+                  {t.hero.metricDeliveryValue}
                 </p>
                 <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-umber dark:text-lichen mt-0.5">
-                  Complimentary Delivery
+                  {t.hero.metricDeliveryLabel}
                 </p>
               </div>
             </div>
@@ -105,43 +117,43 @@ export const HeroSection: React.FC = () => {
           {/* Right Organic Arch Sensory Specimen Stage */}
           <div className="lg:col-span-6">
             <div className="relative mx-auto max-w-md lg:max-w-none">
-              {/* Outer Organic Arch Card */}
               <div className="relative rounded-t-[160px] sm:rounded-t-[200px] rounded-b-[28px] overflow-hidden border hairline-border bg-alabaster dark:bg-pine shadow-botanical dark:shadow-botanical-dark">
                 {/* Featured Bottle Photography */}
                 <div className="relative aspect-[4/4.3] sm:aspect-[4/4.1] overflow-hidden bg-limestone dark:bg-moss">
                   <img
                     key={featured.slug}
                     src={featured.primaryImage}
-                    alt={`${featured.displayName} ${featured.volume} ${featured.productType}`}
+                    alt={`${locFeatured.displayName} ${formatVolume(featured.volume, lang)}`}
                     className="w-full h-full object-cover animate-soft-reveal"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-espresso/75 via-espresso/15 to-transparent dark:from-cedar/85" />
 
                   {/* Specimen Top Badge */}
                   <div className="absolute top-6 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full backdrop-blur-md bg-alabaster/85 dark:bg-cedar/80 border border-espresso/10 dark:border-parchment/15 font-mono text-[10px] uppercase tracking-[0.22em] text-espresso dark:text-parchment whitespace-nowrap">
-                    Chapter {featured.chapter} · {featured.audience} · {featured.volume}
+                    {t.hero.chapterPrefix} {featured.chapter} · {locFeatured.audience} ·{' '}
+                    {formatVolume(featured.volume, lang)}
                   </div>
 
                   {/* Bottom Live Fragrance Overlay */}
                   <div className="absolute bottom-0 inset-x-0 p-5 sm:p-6 text-alabaster">
                     <div className="flex items-end justify-between gap-4">
-                      <div>
+                      <div className="min-w-0">
                         <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-alabaster/80">
-                          {featured.olfactoryFamily}
+                          {locFeatured.olfactoryFamily}
                         </p>
-                        <h2 className="font-serif text-3xl sm:text-4xl font-medium leading-tight mt-0.5">
-                          {featured.displayName}
+                        <h2 className="font-serif text-2xl sm:text-3xl font-medium leading-tight mt-0.5 truncate">
+                          {locFeatured.displayName}
                         </h2>
                         <p className="text-xs sm:text-sm text-alabaster/85 italic font-serif mt-0.5">
-                          “{featured.tagline}”
+                          “{locFeatured.tagline}”
                         </p>
                       </div>
-                      <div className="text-right shrink-0">
+                      <div className="text-end shrink-0">
                         <p className="font-mono text-sm sm:text-base font-semibold">
-                          {featured.currency} {featured.price}
+                          {formatPrice(featured.price, lang)}
                         </p>
                         <p className="font-mono text-[10px] text-alabaster/75">
-                          {featured.evaporation.longevityLabel}
+                          {locFeatured.evaporation.longevityLabel}
                         </p>
                       </div>
                     </div>
@@ -152,15 +164,15 @@ export const HeroSection: React.FC = () => {
                         onClick={() => openProductModal(featured)}
                         className="flex-1 min-h-[44px] px-4 py-2 rounded-full bg-alabaster text-espresso text-xs uppercase tracking-[0.18em] font-medium inline-flex items-center justify-center gap-1.5 hover:bg-linen transition-colors"
                       >
-                        <span>Inspect Sensory Sheet</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        <span>{t.hero.inspectSheet}</span>
+                        <DirArrow className="w-3.5 h-3.5" />
                       </button>
                       <button
                         type="button"
                         onClick={() => addToCart(featured.id)}
-                        className="min-h-[44px] px-4 py-2 rounded-full bg-sage/95 dark:bg-amberbrass text-alabaster dark:text-cedar text-xs uppercase tracking-[0.18em] font-medium hover:opacity-95 transition-opacity"
+                        className="min-h-[44px] px-4 py-2 rounded-full bg-sage/95 dark:bg-amberbrass text-alabaster dark:text-cedar text-xs uppercase tracking-[0.18em] font-medium hover:opacity-95 transition-opacity whitespace-nowrap"
                       >
-                        + Bag
+                        {t.hero.addBagShort}
                       </button>
                     </div>
                   </div>
@@ -171,32 +183,33 @@ export const HeroSection: React.FC = () => {
                   <div className="flex items-center justify-between gap-2 mb-2 px-1">
                     <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-umber dark:text-lichen flex items-center gap-1.5">
                       <Wind className="w-3 h-3 text-sage dark:text-amberbrass" />
-                      Preview Chapter Aura
+                      {t.hero.previewAura}
                     </span>
-                    <span className="font-mono text-[10px] text-umber dark:text-lichen">
-                      {featured.notes.top.slice(0, 2).join(' · ')}
+                    <span className="font-mono text-[10px] text-umber dark:text-lichen truncate">
+                      {locFeatured.notes.top.slice(0, 2).join(' · ')}
                     </span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                     {HERO_EXTRAITS.map((item) => {
                       const active = item.slug === featured.slug;
+                      const locItem = localizeProduct(item, lang);
+                      const shortName =
+                        lang === 'ar' ? locItem.displayName.split('·')[0].trim() : item.displayName;
                       return (
                         <button
                           key={item.slug}
                           type="button"
                           onClick={() => setSelectedSlug(item.slug)}
-                          className={`min-h-[44px] px-3 py-2 rounded-2xl text-left transition-all border ${
+                          className={`min-h-[44px] px-3 py-2 rounded-2xl text-start transition-all border ${
                             active
                               ? 'bg-sage text-alabaster border-sage dark:bg-amberbrass dark:text-cedar dark:border-amberbrass shadow-sm'
                               : 'bg-linen/70 dark:bg-cedar/60 text-espresso dark:text-parchment border-transparent hover:border-espresso/15 dark:hover:border-parchment/15'
                           }`}
                         >
                           <span className="block font-mono text-[9px] uppercase tracking-[0.18em] opacity-75">
-                            CH. {item.chapter}
+                            {t.hero.chShort} {item.chapter}
                           </span>
-                          <span className="block text-xs font-medium truncate">
-                            {item.displayName}
-                          </span>
+                          <span className="block text-xs font-medium truncate">{shortName}</span>
                         </button>
                       );
                     })}

@@ -1,9 +1,11 @@
 import React from 'react';
 import { BRAND, PRODUCTS } from '../data/catalog';
+import { formatVolume, localizeProduct, UI_COPY } from '../data/i18n';
 import { useStore } from '../context/StoreContext';
 
 export const Footer: React.FC = () => {
-  const { openProductModal } = useStore();
+  const { openProductModal, lang } = useStore();
+  const t = UI_COPY[lang];
   const extraits = PRODUCTS.filter((p) => p.productType === 'Extrait de Parfum');
 
   return (
@@ -16,54 +18,57 @@ export const Footer: React.FC = () => {
               <span className="h-11 w-11 rounded-full bg-espresso dark:bg-pine border border-espresso/15 dark:border-amberbrass/30 flex items-center justify-center p-1.5">
                 <img
                   src={BRAND.assets.logoGold}
-                  alt="AGAR Perfumes"
+                  alt={t.brandFull}
                   className="w-full h-full object-contain"
                 />
               </span>
               <div>
                 <p className="font-serif text-xl tracking-[0.14em] font-semibold text-espresso dark:text-parchment">
-                  {BRAND.name}
+                  {t.brandFull}
                 </p>
                 <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-umber dark:text-lichen">
-                  {BRAND.origin}
+                  {t.brandOrigin}
                 </p>
               </div>
             </div>
 
             <p className="font-serif italic text-lg text-espresso/90 dark:text-parchment/90">
-              “{BRAND.tagline}”
+              “{lang === 'ar' ? BRAND.taglineAr : BRAND.tagline}”
             </p>
-            <p dir="rtl" lang="ar" className="font-serif text-lg text-terracotta dark:text-amberbrass">
-              {BRAND.taglineAr}
+            <p className="font-serif text-base text-terracotta dark:text-amberbrass">
+              {lang === 'ar' ? BRAND.tagline : BRAND.taglineAr}
             </p>
             <p className="text-xs text-umber dark:text-lichen leading-relaxed max-w-sm">
-              {BRAND.shippingNote}
+              {t.shippingNote}
             </p>
           </div>
 
           {/* Shop Column */}
           <div className="md:col-span-3 space-y-3">
             <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-sage dark:text-amberbrass">
-              Signature Chapters
+              {t.footer.chapters}
             </p>
             <ul className="space-y-2 text-sm text-umber dark:text-lichen">
-              {extraits.map((item) => (
-                <li key={item.slug}>
-                  <button
-                    type="button"
-                    onClick={() => openProductModal(item)}
-                    className="hover:text-espresso dark:hover:text-parchment transition-colors py-0.5"
-                  >
-                    {item.displayName} ({item.volume})
-                  </button>
-                </li>
-              ))}
+              {extraits.map((item) => {
+                const loc = localizeProduct(item, lang);
+                return (
+                  <li key={item.slug}>
+                    <button
+                      type="button"
+                      onClick={() => openProductModal(item)}
+                      className="hover:text-espresso dark:hover:text-parchment transition-colors py-1"
+                    >
+                      {loc.displayName} ({formatVolume(item.volume, lang)})
+                    </button>
+                  </li>
+                );
+              })}
               <li>
                 <a
                   href="#collection"
-                  className="hover:text-espresso dark:hover:text-parchment transition-colors"
+                  className="hover:text-espresso dark:hover:text-parchment transition-colors inline-block py-1"
                 >
-                  All Over Sprays (100ml)
+                  {t.footer.allOverSprays}
                 </a>
               </li>
             </ul>
@@ -72,27 +77,27 @@ export const Footer: React.FC = () => {
           {/* Explore Column */}
           <div className="md:col-span-2 space-y-3">
             <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-sage dark:text-amberbrass">
-              Sensory Lab
+              {t.footer.sensoryLab}
             </p>
             <ul className="space-y-2 text-sm text-umber dark:text-lichen">
               <li>
-                <a href="#constellation" className="hover:text-espresso dark:hover:text-parchment">
-                  Scent Constellation
+                <a href="#constellation" className="hover:text-espresso dark:hover:text-parchment inline-block py-1">
+                  {t.nav.constellation}
                 </a>
               </li>
               <li>
-                <a href="#sommelier" className="hover:text-espresso dark:hover:text-parchment">
-                  Perfume Sommelier
+                <a href="#sommelier" className="hover:text-espresso dark:hover:text-parchment inline-block py-1">
+                  {t.nav.sommelier}
                 </a>
               </li>
               <li>
-                <a href="#house" className="hover:text-espresso dark:hover:text-parchment">
-                  The House
+                <a href="#house" className="hover:text-espresso dark:hover:text-parchment inline-block py-1">
+                  {t.nav.house}
                 </a>
               </li>
               <li>
-                <a href="#contact" className="hover:text-espresso dark:hover:text-parchment">
-                  Contact Concierge
+                <a href="#contact" className="hover:text-espresso dark:hover:text-parchment inline-block py-1">
+                  {t.nav.contact}
                 </a>
               </li>
             </ul>
@@ -101,23 +106,24 @@ export const Footer: React.FC = () => {
           {/* Care Column */}
           <div className="md:col-span-2 space-y-3">
             <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-sage dark:text-amberbrass">
-              Client Care
+              {t.footer.clientCare}
             </p>
             <ul className="space-y-2 text-sm text-umber dark:text-lichen">
               <li>
-                <a href="#terms" className="hover:text-espresso dark:hover:text-parchment">
-                  Shipping & Delivery
+                <a href="#terms" className="hover:text-espresso dark:hover:text-parchment inline-block py-1">
+                  {t.footer.shippingDelivery}
                 </a>
               </li>
               <li>
-                <a href="#terms" className="hover:text-espresso dark:hover:text-parchment">
-                  Terms & Conditions
+                <a href="#terms" className="hover:text-espresso dark:hover:text-parchment inline-block py-1">
+                  {t.footer.termsConditions}
                 </a>
               </li>
               <li>
                 <a
                   href={`mailto:${BRAND.contact.emailPrimary}`}
-                  className="hover:text-espresso dark:hover:text-parchment break-all"
+                  dir="ltr"
+                  className="hover:text-espresso dark:hover:text-parchment break-all inline-block py-1"
                 >
                   {BRAND.contact.emailPrimary}
                 </a>
@@ -127,8 +133,8 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-umber dark:text-lichen font-mono">
-          <p>{BRAND.copyright}</p>
-          <p>V3 · Avant-Garde Botanical Sensory Lab</p>
+          <p>{t.copyright}</p>
+          <p>{t.footer.versionBadge}</p>
         </div>
       </div>
     </footer>

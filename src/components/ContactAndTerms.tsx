@@ -1,11 +1,16 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Mail, MapPin, ShieldCheck, Truck } from 'lucide-react';
 import { BRAND } from '../data/catalog';
+import { UI_COPY } from '../data/i18n';
+import { useStore } from '../context/StoreContext';
 
 export const ContactAndTerms: React.FC = () => {
+  const { lang } = useStore();
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
   const [policyTab, setPolicyTab] = useState<'shipping' | 'terms'>('shipping');
+
+  const t = UI_COPY[lang];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,21 +26,20 @@ export const ContactAndTerms: React.FC = () => {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-          {/* Left Concierge & Policies */}
+          {/* Concierge & Policies */}
           <div className="lg:col-span-5 space-y-6">
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-sage dark:text-amberbrass mb-3">
-                Private Concierge · Dubai
+                {t.contact.eyebrow}
               </p>
-              <h2 className="font-serif text-4xl sm:text-5xl font-medium leading-[1.05] text-espresso dark:text-parchment">
-                Connect with{' '}
+              <h2 className="font-serif text-4xl sm:text-5xl font-medium leading-[1.08] text-espresso dark:text-parchment">
+                {t.contact.titleLead}{' '}
                 <span className="italic font-normal text-terracotta dark:text-amberbrass">
-                  the House
+                  {t.contact.titleItalic}
                 </span>
               </h2>
               <p className="mt-3 text-sm sm:text-base text-umber dark:text-lichen leading-relaxed">
-                For bespoke gifting, GCC shipping inquiries, or private sensory consultations, our
-                Dubai atelier is at your service.
+                {t.contact.desc}
               </p>
             </div>
 
@@ -50,9 +54,9 @@ export const ContactAndTerms: React.FC = () => {
                 </span>
                 <div>
                   <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-umber dark:text-lichen">
-                    Primary Concierge
+                    {t.contact.primaryConcierge}
                   </span>
-                  <span className="text-sm font-medium text-espresso dark:text-parchment">
+                  <span className="text-sm font-medium text-espresso dark:text-parchment" dir="ltr">
                     {BRAND.contact.emailPrimary}
                   </span>
                 </div>
@@ -67,9 +71,9 @@ export const ContactAndTerms: React.FC = () => {
                 </span>
                 <div>
                   <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-umber dark:text-lichen">
-                    Atelier Inquiries
+                    {t.contact.atelierInquiries}
                   </span>
-                  <span className="text-sm font-medium text-espresso dark:text-parchment">
+                  <span className="text-sm font-medium text-espresso dark:text-parchment" dir="ltr">
                     {BRAND.contact.emailSecondary}
                   </span>
                 </div>
@@ -81,10 +85,10 @@ export const ContactAndTerms: React.FC = () => {
                 </span>
                 <div>
                   <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-umber dark:text-lichen">
-                    Origin
+                    {t.contact.origin}
                   </span>
                   <span className="text-sm font-medium text-espresso dark:text-parchment">
-                    {BRAND.contact.address}
+                    {t.brandOrigin}
                   </span>
                 </div>
               </div>
@@ -99,58 +103,46 @@ export const ContactAndTerms: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setPolicyTab('shipping')}
-                  className={`flex-1 min-h-[42px] px-3 py-2 rounded-full text-xs font-mono uppercase tracking-[0.14em] inline-flex items-center justify-center gap-1.5 transition-colors ${
+                  className={`flex-1 min-h-[44px] px-3 py-2 rounded-full text-xs font-mono uppercase tracking-[0.14em] inline-flex items-center justify-center gap-1.5 transition-colors ${
                     policyTab === 'shipping'
                       ? 'bg-sage dark:bg-amberbrass text-alabaster dark:text-cedar font-semibold'
                       : 'bg-alabaster dark:bg-pine text-umber dark:text-lichen'
                   }`}
                 >
                   <Truck className="w-3.5 h-3.5" />
-                  <span>Shipping</span>
+                  <span>{t.contact.shippingTab}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setPolicyTab('terms')}
-                  className={`flex-1 min-h-[42px] px-3 py-2 rounded-full text-xs font-mono uppercase tracking-[0.14em] inline-flex items-center justify-center gap-1.5 transition-colors ${
+                  className={`flex-1 min-h-[44px] px-3 py-2 rounded-full text-xs font-mono uppercase tracking-[0.14em] inline-flex items-center justify-center gap-1.5 transition-colors ${
                     policyTab === 'terms'
                       ? 'bg-sage dark:bg-amberbrass text-alabaster dark:text-cedar font-semibold'
                       : 'bg-alabaster dark:bg-pine text-umber dark:text-lichen'
                   }`}
                 >
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>Terms & Care</span>
+                  <span>{t.contact.termsTab}</span>
                 </button>
               </div>
 
               {policyTab === 'shipping' ? (
                 <div className="text-xs sm:text-sm text-umber dark:text-lichen leading-relaxed space-y-2 animate-soft-reveal">
                   <p className="font-medium text-espresso dark:text-parchment">
-                    Shipping Across the GCC & All Arab Countries
+                    {t.contact.shippingTitle}
                   </p>
-                  <p>
-                    Complimentary delivery across the United Arab Emirates. Estimated delivery is 3
-                    business days within the UAE and 5 to 7 business days across GCC countries.
-                  </p>
+                  <p>{t.contact.shippingBody}</p>
                 </div>
               ) : (
                 <div className="text-xs sm:text-sm text-umber dark:text-lichen leading-relaxed space-y-2 animate-soft-reveal">
-                  <p>
-                    Customers are requested to notify AGAR Perfume within 48 hours of receiving
-                    their order in the event of damage or an incorrect item, providing proof of
-                    purchase. AGAR Perfume covers return or replacement costs for defects or errors
-                    for which it is responsible.
-                  </p>
-                  <p>
-                    All intellectual property rights relating to the AGAR Perfumes brand, logo,
-                    designs, and photography are reserved. Personal information is protected in
-                    accordance with applicable laws.
-                  </p>
+                  <p>{t.contact.termsP1}</p>
+                  <p>{t.contact.termsP2}</p>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Right Contact Form */}
+          {/* Contact Form */}
           <div className="lg:col-span-7">
             <div className="rounded-[32px] border hairline-border bg-linen dark:bg-cedar p-6 sm:p-9 shadow-botanical dark:shadow-botanical-dark">
               {submitted ? (
@@ -159,55 +151,54 @@ export const ContactAndTerms: React.FC = () => {
                     <CheckCircle2 className="w-7 h-7" />
                   </div>
                   <h3 className="font-serif text-3xl text-espresso dark:text-parchment">
-                    Message Received
+                    {t.contact.receivedTitle}
                   </h3>
                   <p className="text-sm text-umber dark:text-lichen max-w-md mx-auto">
-                    Thank you for reaching out to AGAR Perfumes. Our Dubai concierge will respond to
-                    your inquiry shortly.
+                    {t.contact.receivedDesc}
                   </p>
                   <button
                     type="button"
                     onClick={() => setSubmitted(false)}
                     className="min-h-[44px] px-6 py-2 rounded-full border hairline-border text-xs font-mono uppercase tracking-[0.18em] text-espresso dark:text-parchment hover:border-sage dark:hover:border-amberbrass"
                   >
-                    Send Another Note
+                    {t.contact.sendAnother}
                   </button>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
                   <div>
                     <h3 className="font-serif text-2xl sm:text-3xl font-medium text-espresso dark:text-parchment">
-                      Write to the Sensory Lab
+                      {t.contact.formTitle}
                     </h3>
                     <p className="text-xs sm:text-sm text-umber dark:text-lichen mt-1">
-                      Fields marked with * are required.
+                      {t.contact.formRequired}
                     </p>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <label className="block space-y-1.5">
                       <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-umber dark:text-lichen">
-                        Name*
+                        {t.contact.nameLabel}
                       </span>
                       <input
                         type="text"
                         required
                         value={form.name}
                         onChange={(e) => setForm({ ...form, name: e.target.value })}
-                        placeholder="Your full name"
+                        placeholder={t.contact.namePlaceholder}
                         className="w-full min-h-[46px] px-4 rounded-2xl border hairline-border bg-alabaster dark:bg-pine text-sm text-espresso dark:text-parchment focus:outline-none focus:border-sage dark:focus:border-amberbrass"
                       />
                     </label>
                     <label className="block space-y-1.5">
                       <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-umber dark:text-lichen">
-                        Email*
+                        {t.contact.emailLabel}
                       </span>
                       <input
                         type="email"
                         required
                         value={form.email}
                         onChange={(e) => setForm({ ...form, email: e.target.value })}
-                        placeholder="you@example.com"
+                        placeholder={t.contact.emailPlaceholder}
                         className="w-full min-h-[46px] px-4 rounded-2xl border hairline-border bg-alabaster dark:bg-pine text-sm text-espresso dark:text-parchment focus:outline-none focus:border-sage dark:focus:border-amberbrass"
                       />
                     </label>
@@ -215,27 +206,27 @@ export const ContactAndTerms: React.FC = () => {
 
                   <label className="block space-y-1.5">
                     <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-umber dark:text-lichen">
-                      Subject
+                      {t.contact.subjectLabel}
                     </span>
                     <input
                       type="text"
                       value={form.subject}
                       onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                      placeholder="Fragrance consultation, GCC order, or gifting"
+                      placeholder={t.contact.subjectPlaceholder}
                       className="w-full min-h-[46px] px-4 rounded-2xl border hairline-border bg-alabaster dark:bg-pine text-sm text-espresso dark:text-parchment focus:outline-none focus:border-sage dark:focus:border-amberbrass"
                     />
                   </label>
 
                   <label className="block space-y-1.5">
                     <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-umber dark:text-lichen">
-                      Message*
+                      {t.contact.messageLabel}
                     </span>
                     <textarea
                       rows={4}
                       required
                       value={form.message}
                       onChange={(e) => setForm({ ...form, message: e.target.value })}
-                      placeholder="Tell us how we can assist..."
+                      placeholder={t.contact.messagePlaceholder}
                       className="w-full p-4 rounded-2xl border hairline-border bg-alabaster dark:bg-pine text-sm text-espresso dark:text-parchment focus:outline-none focus:border-sage dark:focus:border-amberbrass resize-y"
                     />
                   </label>
@@ -244,7 +235,7 @@ export const ContactAndTerms: React.FC = () => {
                     type="submit"
                     className="w-full sm:w-auto min-h-[48px] px-8 py-3 rounded-full bg-sage dark:bg-amberbrass text-alabaster dark:text-cedar text-xs uppercase tracking-[0.2em] font-semibold hover:bg-sage-deep dark:hover:bg-amberbrass/90 transition-colors"
                   >
-                    Send Inquiry
+                    {t.contact.submitBtn}
                   </button>
                 </form>
               )}

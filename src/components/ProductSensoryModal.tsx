@@ -10,7 +10,8 @@ import {
   Truck,
   X
 } from 'lucide-react';
-import { BRAND, PRODUCTS } from '../data/catalog';
+import { PRODUCTS } from '../data/catalog';
+import { formatPrice, formatVolume, localizeProduct, UI_COPY } from '../data/i18n';
 import { useStore } from '../context/StoreContext';
 import { EvaporationCurve } from './EvaporationCurve';
 
@@ -21,7 +22,8 @@ export const ProductSensoryModal: React.FC = () => {
     openProductModal,
     addToCart,
     toggleWishlist,
-    isWishlisted
+    isWishlisted,
+    lang
   } = useStore();
 
   const [imgIndex, setImgIndex] = useState(0);
@@ -47,6 +49,9 @@ export const ProductSensoryModal: React.FC = () => {
   }, [activeProduct, closeProductModal]);
 
   if (!activeProduct) return null;
+
+  const t = UI_COPY[lang];
+  const loc = localizeProduct(activeProduct, lang);
 
   const companion = activeProduct.companionSlug
     ? PRODUCTS.find((p) => p.slug === activeProduct.companionSlug) ?? null
@@ -88,9 +93,9 @@ export const ProductSensoryModal: React.FC = () => {
         <div className="px-5 sm:px-7 py-4 border-b hairline-border flex items-center justify-between gap-3 shrink-0 bg-alabaster/95 dark:bg-pine/95">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="px-2.5 py-1 rounded-full bg-sage/12 dark:bg-amberbrass/15 font-mono text-[10px] uppercase tracking-[0.18em] text-sage dark:text-amberbrass shrink-0">
-              Sensory Sheet · Ch. {activeProduct.chapter}
+              {t.modal.sensorySheet} · {t.hero.chShort} {activeProduct.chapter}
             </span>
-            <span className="font-mono text-[11px] text-umber dark:text-lichen truncate">
+            <span className="font-mono text-[11px] text-umber dark:text-lichen truncate" dir="ltr">
               SKU: {activeProduct.sku}
             </span>
           </div>
@@ -108,17 +113,18 @@ export const ProductSensoryModal: React.FC = () => {
         {/* Scrollable Content */}
         <div className="overflow-y-auto p-5 sm:p-7 pb-safe">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7">
-            {/* Left Gallery Column */}
+            {/* Gallery Column */}
             <div className="lg:col-span-5 space-y-3">
               <div
                 onTouchStart={handleTouchStart}
                 onTouchEnd={handleTouchEnd}
+                dir="ltr"
                 className="relative aspect-[4/4.4] rounded-[24px] overflow-hidden bg-limestone dark:bg-moss border hairline-border"
               >
                 <img
                   key={images[imgIndex]}
                   src={images[imgIndex]}
-                  alt={`${activeProduct.displayName} view ${imgIndex + 1}`}
+                  alt={`${loc.displayName} ${imgIndex + 1}`}
                   className="w-full h-full object-cover animate-soft-reveal"
                 />
 
@@ -168,32 +174,32 @@ export const ProductSensoryModal: React.FC = () => {
               </div>
             </div>
 
-            {/* Right Dossier Column */}
+            {/* Dossier Column */}
             <div className="lg:col-span-7 space-y-5">
               {/* Title & Price */}
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-terracotta dark:text-amberbrass">
-                    {activeProduct.productType} · {activeProduct.audience}
+                    {loc.productType} · {loc.audience}
                   </p>
                   <h2
                     id="sensory-modal-title"
                     className="font-serif text-3xl sm:text-4xl font-medium text-espresso dark:text-parchment mt-0.5"
                   >
-                    {activeProduct.displayName}
+                    {loc.displayName}
                   </h2>
                   <p className="font-serif italic text-base text-umber dark:text-lichen mt-0.5">
-                    “{activeProduct.tagline}”
+                    “{loc.tagline}”
                   </p>
                 </div>
 
-                <div className="text-right">
+                <div className="text-end">
                   <p className="font-mono text-2xl font-semibold text-espresso dark:text-parchment">
-                    {activeProduct.currency} {activeProduct.price}
+                    {formatPrice(activeProduct.price, lang)}
                   </p>
                   <p className="font-mono text-[11px] text-sage dark:text-sage-glow inline-flex items-center gap-1">
                     <Check className="w-3.5 h-3.5" />
-                    In Stock · {activeProduct.volume}
+                    {t.modal.inStock} · {formatVolume(activeProduct.volume, lang)}
                   </p>
                 </div>
               </div>
@@ -202,29 +208,30 @@ export const ProductSensoryModal: React.FC = () => {
               {companion && (
                 <div className="rounded-2xl border hairline-border bg-linen dark:bg-cedar p-3">
                   <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-umber dark:text-lichen mb-2">
-                    Select Concentration & Volume
+                    {t.modal.selectFormat}
                   </p>
                   <div className="grid grid-cols-2 gap-2">
                     {[activeProduct, companion]
                       .sort((a) => (a.volume === '60ml' ? -1 : 1))
                       .map((variant) => {
                         const selected = variant.id === activeProduct.id;
+                        const locVar = localizeProduct(variant, lang);
                         return (
                           <button
                             key={variant.id}
                             type="button"
                             onClick={() => openProductModal(variant)}
-                            className={`min-h-[48px] px-3.5 py-2 rounded-xl border text-left transition-all ${
+                            className={`min-h-[48px] px-3.5 py-2 rounded-xl border text-start transition-all ${
                               selected
                                 ? 'bg-sage dark:bg-amberbrass text-alabaster dark:text-cedar border-transparent shadow-sm'
                                 : 'bg-alabaster dark:bg-pine text-espresso dark:text-parchment hairline-border hover:border-sage dark:hover:border-amberbrass'
                             }`}
                           >
                             <span className="block text-xs font-semibold">
-                              {variant.volume} · {variant.productType}
+                              {formatVolume(variant.volume, lang)} · {locVar.productType}
                             </span>
                             <span className="block font-mono text-[11px] opacity-85">
-                              {variant.currency} {variant.price}
+                              {formatPrice(variant.price, lang)}
                             </span>
                           </button>
                         );
@@ -235,7 +242,7 @@ export const ProductSensoryModal: React.FC = () => {
 
               {/* Story */}
               <p className="text-sm sm:text-[15px] leading-relaxed text-umber dark:text-lichen">
-                {activeProduct.description}
+                {loc.description}
               </p>
 
               {/* Interactive 0-12h Evaporation Curve */}
@@ -245,26 +252,26 @@ export const ProductSensoryModal: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="rounded-2xl border hairline-border bg-linen/70 dark:bg-cedar/70 p-3.5">
                   <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-terracotta dark:text-amberbrass mb-1.5">
-                    Top Notes
+                    {t.modal.topNotes}
                   </p>
                   <p className="text-xs sm:text-sm text-espresso dark:text-parchment leading-relaxed">
-                    {activeProduct.notes.top.join(', ')}
+                    {loc.notes.top.join('، ')}
                   </p>
                 </div>
                 <div className="rounded-2xl border hairline-border bg-linen/70 dark:bg-cedar/70 p-3.5">
                   <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-sage dark:text-sage-glow mb-1.5">
-                    Heart Notes
+                    {t.modal.heartNotes}
                   </p>
                   <p className="text-xs sm:text-sm text-espresso dark:text-parchment leading-relaxed">
-                    {activeProduct.notes.heart.join(', ')}
+                    {loc.notes.heart.join('، ')}
                   </p>
                 </div>
                 <div className="rounded-2xl border hairline-border bg-linen/70 dark:bg-cedar/70 p-3.5">
                   <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-umber dark:text-lichen mb-1.5">
-                    Base Notes
+                    {t.modal.baseNotes}
                   </p>
                   <p className="text-xs sm:text-sm text-espresso dark:text-parchment leading-relaxed">
-                    {activeProduct.notes.base.join(', ')}
+                    {loc.notes.base.join('، ')}
                   </p>
                 </div>
               </div>
@@ -303,14 +310,14 @@ export const ProductSensoryModal: React.FC = () => {
                 >
                   <ShoppingBag className="w-4 h-4" />
                   <span>
-                    Add to Bag · {activeProduct.currency} {activeProduct.price * qty}
+                    {t.modal.addToBag} · {formatPrice(activeProduct.price * qty, lang)}
                   </span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => toggleWishlist(activeProduct.id)}
-                  aria-label={wishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
+                  aria-label={t.wishlist.title}
                   className={`h-12 w-12 rounded-full border flex items-center justify-center transition-colors ${
                     wishlisted
                       ? 'bg-terracotta text-alabaster border-terracotta dark:bg-amberbrass dark:text-cedar dark:border-amberbrass'
@@ -324,7 +331,7 @@ export const ProductSensoryModal: React.FC = () => {
               {/* Shipping Info */}
               <div className="rounded-2xl bg-linen/60 dark:bg-cedar/60 border hairline-border p-3.5 flex items-start gap-3 text-xs text-umber dark:text-lichen">
                 <Truck className="w-4 h-4 text-sage dark:text-amberbrass shrink-0 mt-0.5" />
-                <p>{BRAND.shippingNote}</p>
+                <p>{t.shippingNote}</p>
               </div>
             </div>
           </div>

@@ -32,6 +32,23 @@
     overflow-x: clip;
   }
 
+  html[dir='rtl'] {
+    font-family: 'Tajawal', 'Jost', system-ui, -apple-system, sans-serif;
+  }
+
+  html[dir='rtl'] .font-serif {
+    font-family: 'Amiri', 'Cormorant Garamond', Georgia, serif;
+  }
+
+  html[dir='rtl'] .font-mono {
+    font-family: 'Tajawal', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  /* Prevent Latin letter-spacing from disconnecting cursive Arabic glyphs */
+  html[dir='rtl'] * {
+    letter-spacing: 0 !important;
+  }
+
   body {
     min-height: 100dvh;
     overflow-x: clip;
