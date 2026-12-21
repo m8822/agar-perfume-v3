@@ -1,0 +1,149 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-canvas: #F3EFE6;
+    --bg-surface: #FAF7F1;
+    --bg-muted: #EBE5D9;
+    --ink-primary: #1E1B18;
+    --ink-secondary: #575047;
+    --accent-sage: #4A5D4E;
+    --accent-warm: #B56A4C;
+    --hairline: rgba(30, 27, 24, 0.12);
+  }
+
+  .dark {
+    --bg-canvas: #0E1412;
+    --bg-surface: #16201C;
+    --bg-muted: #1E2B26;
+    --ink-primary: #EFEAE0;
+    --ink-secondary: #B4AEA2;
+    --accent-sage: #89A890;
+    --accent-warm: #D89B62;
+    --hairline: rgba(239, 234, 224, 0.12);
+  }
+
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: 'Jost', system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+  }
+
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Subtle organic linen texture */
+.botanical-grain {
+  background-image: radial-gradient(rgba(74, 93, 78, 0.05) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+.dark .botanical-grain {
+  background-image: radial-gradient(rgba(216, 155, 98, 0.045) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Custom hairline utility */
+.hairline-border {
+  border-color: var(--hairline);
+}
+
+/* Safe area helpers */
+.pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Smooth fade-up entrance */
+@keyframes softReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-soft-reveal {
+  animation: softReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Slow ambient pulse for constellation */
+@keyframes pulseSlow {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.animate-pulse-slow {
+  animation: pulseSlow 4.5s ease-in-out infinite;
+}
+
+/* Custom range slider for Evaporation Curve */
+input[type='range'].evap-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type='range'].evap-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(74, 93, 78, 0.25);
+}
+
+.dark input[type='range'].evap-slider::-webkit-slider-runnable-track {
+  background: rgba(216, 155, 98, 0.25);
+}
+
+input[type='range'].evap-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #4A5D4E;
+  border: 3px solid #FAF7F1;
+  margin-top: -9px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.dark input[type='range'].evap-slider::-webkit-slider-thumb {
+  background: #D89B62;
+  border-color: #0E1412;
+}
+
+/* Hide scrollbars cleanly for horizontal pill rows */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
